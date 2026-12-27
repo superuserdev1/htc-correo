@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporary email · HardToCrack</title>
+<meta name="description" content="A throwaway email address so you don’t have to give yours. No sign-up, encrypted on arrival and deleted when it expires.">
+<meta name="theme-color" content="#05080d">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<link rel="manifest" href="/manifest-en.webmanifest">
+<link rel="preload" href="/fuentes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="es" href="https://correo.hardtocrack.com/">
+<link rel="alternate" hreflang="en" href="https://correo.hardtocrack.com/en">
+<link rel="stylesheet" href="/estilo.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="barra">
+  <div class="ancho">
+    <a class="marca" href="https://hardtocrack.com/en/"><img src="/logo.png" alt=""><span>HARDTO<b>CRACK</b></span></a>
+    <div class="menu"><nav aria-label="Main"><a href="https://hardtocrack.com/herramientas" hreflang="es">Tools</a></nav><nav class="idioma" aria-label="Idioma / Language"><a href="/" lang="es" hreflang="es" aria-label="Español">ES</a><a href="/en" lang="en" hreflang="en" aria-current="true" aria-label="English">EN</a></nav></div>
+  </div>
+</header>
+
+<main class="ancho">
+  <div class="cabecera">
+    <h1 id="titulo">An email to give instead of yours</h1>
+    <p id="entradilla">Get the code or link you need, then forget about it. No sign-up.</p>
+  </div>
+
+  <noscript><p class="tarjeta">This page needs JavaScript to create the key that opens your emails. That key stays in your browser.</p></noscript>
+
+  <form class="tarjeta" id="crear" hidden>
+    <fieldset class="campo">
+      <legend>How long do you need it?</legend>
+      <div class="tramos">
+        <label><input type="radio" name="horas" value="1" checked><span>1 hour</span></label>
+        <label><input type="radio" name="horas" value="6"><span>6 hours</span></label>
+        <label><input type="radio" name="horas" value="24"><span>24 hours</span></label>
+      </div>
+      <p class="ayuda">When time is up, the address and all its emails are deleted.</p>
+    </fieldset>
+    <div class="campo">
+      <label for="prefijo">How it should start (optional)</label>
+      <div class="con-final">
+        <input id="prefijo" name="prefijo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ayuda-prefijo">
+        <span id="final">.········@</span>
+      </div>
+      <p class="ayuda" id="ayuda-prefijo">Don’t use your real name. The ending is always random so nobody can guess your address.</p>
+    </div>
+    <div class="captcha" id="captcha"></div>
+    <button class="principal" id="boton-crear">Create my address</button>
+    <p class="error" id="error-crear" role="alert" hidden></p>
+  </form>
+
+  <div id="buzon" hidden>
+    <section class="tarjeta" aria-labelledby="tu-direccion">
+      <p class="etiqueta" id="tu-direccion">Your temporary address</p>
+      <p class="direccion" id="direccion"></p>
+      <button class="principal" id="copiar">Copy address</button>
+      <div class="tiempo" id="tiempo"><span class="etiqueta">Deleted in</span><strong id="cuenta" role="timer"></strong></div>
+      <div class="fila">
+        <button class="secundario" id="ampliar">Give me 1 more hour</button>
+        <button class="secundario" id="borrar">Delete now</button>
+      </div>
+      <p class="error" id="error-buzon" role="alert" hidden></p>
+    </section>
+
+    <section class="tarjeta bandeja" id="bandeja" aria-labelledby="titulo-bandeja">
+      <header><h2 id="titulo-bandeja" tabindex="-1">Emails</h2><p class="estado" id="estado" role="status">Connecting</p></header>
+      <p class="vacio" id="vacio">Nothing yet. Emails show up here on their own, no need to reload.</p>
+      <ul class="lista" id="lista"></ul>
+    </section>
+
+    <article class="tarjeta bandeja correo" id="correo" hidden aria-labelledby="asunto">
+      <button class="texto" id="volver">← Back to emails</button>
+      <h2 id="asunto" tabindex="-1"></h2>
+      <p class="datos"><b id="de-nombre"></b> <span id="de-correo"></span><br><time id="fecha"></time></p>
+      <div class="codigo" id="codigo" hidden><span>Code<b id="codigo-valor"></b></span><button class="texto" id="copiar-codigo">Copy</button></div>
+      <div class="vistas" role="tablist" aria-label="How to view this email" id="vistas">
+        <button role="tab" id="ver-texto" aria-controls="panel-texto" aria-selected="true">Text only</button>
+        <button role="tab" id="ver-diseno" aria-controls="panel-diseno" aria-selected="false" tabindex="-1">Original design</button>
+      </div>
+      <div role="tabpanel" id="panel-texto" aria-labelledby="ver-texto">
+        <p class="contenido" id="contenido"></p>
+        <div class="enlaces" id="enlaces" hidden>
+          <h3>Links in this email</h3>
+          <p class="ayuda">Check which site they lead to before opening them.</p>
+          <ul id="lista-enlaces"></ul>
+        </div>
+      </div>
+      <div role="tabpanel" id="panel-diseno" aria-labelledby="ver-diseno" hidden></div>
+      <p class="aviso" id="avisos" hidden></p>
+      <div class="pie-correo"><button class="texto peligro" id="borrar-correo">Delete this email</button></div>
+      <p class="error" id="error-correo" role="alert" hidden></p>
+    </article>
+  </div>
+
+  <section class="tarjeta" id="fin" hidden>
+    <h2 id="fin-titulo" tabindex="-1"></h2>
+    <p class="etiqueta" id="fin-texto" style="margin:.5rem 0 1.4rem"></p>
+    <button class="principal" id="otra">Create another address</button>
+  </section>
+
+  <section class="explica" aria-labelledby="como">
+    <h2 id="como">How it works</h2>
+    <ol class="pasos">
+      <li>Create an address and paste it wherever you’re asked for one.</li>
+      <li>The email shows up on this page. If it contains a code, we have it ready to copy.</li>
+      <li>When time is up, everything is deleted. You can also delete it sooner.</li>
+    </ol>
+  </section>
+
+  <section class="explica" aria-labelledby="dudas">
+    <h2 id="dudas">Before you use it</h2>
+    <details>
+      <summary>When not to use it</summary>
+      <ul>
+        <li>Banking, healthcare, government, shopping or any account you want to keep. Once the address is deleted, <b>you won’t be able to recover the password</b>.</li>
+        <li>Messages with sensitive information. Use a properly encrypted email service for those.</li>
+        <li>Breaking a site’s rules, impersonating someone or committing fraud.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>What it protects and what it doesn’t</summary>
+      <ul>
+        <li><b>It protects your real address:</b> whoever writes to you only sees the temporary one.</li>
+        <li><b>Emails are stored encrypted:</b> the key that opens them exists only in this browser.</li>
+        <li><b>It blocks remote images:</b> the sender can’t use them to tell whether you opened the email.</li>
+        <li><b>It isn’t end-to-end encryption:</b> the email reaches our service, hosted on Cloudflare, in readable form. It is encrypted right then, before being stored.</li>
+        <li><b>It doesn’t hide your connection:</b> if you open a link, that site sees your IP address. You need a VPN or Tor for that.</li>
+        <li><b>It doesn’t confirm who is writing:</b> the sender of an email can be forged.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Can I open it on another device?</summary>
+      <p>No. The key is created in this browser and never leaves it. If you clear its data, or close a private window, you lose access even if there is time left.</p>
+    </details>
+    <details>
+      <summary>Can I send or reply?</summary>
+      <p>No, it only receives. That stops it being used to send spam or scams.</p>
+    </details>
+    <details>
+      <summary>What about attachments?</summary>
+      <p>They aren’t stored. We tell you they were there and what they were called, but you can’t download them. Emails over 3 MB are rejected.</p>
+    </details>
+    <details>
+      <summary>My email isn’t arriving</summary>
+      <p>It usually takes less than a minute. Check that you copied the whole address, including the ending. Some sites don’t accept temporary email, in which case you’ll need to use a different address.</p>
+    </details>
+    <details>
+      <summary>What exactly gets deleted?</summary>
+      <p>The address, the emails and the key in your browser. Cloudflare may keep a recovery copy of the encrypted emails for up to 30 days. They can’t be read without the key that was in your browser.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <p><a href="https://hardtocrack.com/herramientas">More free privacy tools (in Spanish)</a></p>
+    <p><a href="https://hardtocrack.com/en/">Made by HardToCrack: Pixel phones with GrapheneOS</a></p>
+    <p><a href="/en/privacy">Privacy</a> · <a href="/en/terms">Terms</a> · <a href="/en/abuse">Report abuse</a></p>
+  </div>
+</footer>
+
+<dialog id="confirmar" aria-labelledby="confirmar-titulo">
+  <h2 id="confirmar-titulo">Delete this address and its emails?</h2>
+  <p>This can’t be undone. Anything sent to it afterwards will be rejected.</p>
+  <form method="dialog" class="fila"><button class="secundario" value="no" autofocus>Cancel</button><button class="secundario peligro" value="si">Yes, delete everything</button></form>
+</dialog>
+</body>
+</html>

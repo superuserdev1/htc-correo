@@ -129,11 +129,16 @@ test("borrar y retirar por abuso", async () => {
 });
 
 test("páginas y cabeceras", async () => {
-  for (const ruta of ["/", "/privacidad", "/condiciones", "/abuso"]) {
+  for (const ruta of ["/", "/privacidad", "/condiciones", "/abuso", "/en", "/en/privacy", "/en/terms", "/en/abuse"]) {
     const r = await fetch(BASE + ruta);
     assert.equal(r.status, 200, ruta);
     assert.match(r.headers.get("content-security-policy"), /img-src 'self' data:/);
     assert.equal(r.headers.get("x-robots-tag"), "noindex, nofollow");
   }
   assert.equal((await fetch(`${BASE}/no-existe`)).status, 404);
+  const perdida = await fetch(`${BASE}/en/no-existe`);
+  assert.equal(perdida.status, 404);
+  assert.match(await perdida.text(), /This page doesn’t exist/);
+  assert.match((await fetch(`${BASE}/?lang=en`)).url, /\/en$/);
+  for (const ruta of ["/", "/privacidad", "/condiciones", "/abuso"]) assert.match(await (await fetch(BASE + ruta)).text(), /<html lang="es">/);
 });

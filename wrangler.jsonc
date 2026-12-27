@@ -22,7 +22,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     // Las páginas pasan por el Worker para llevar las cabeceras de seguridad.
-    "run_worker_first": ["/", "/api/*", "/privacidad*", "/condiciones*", "/abuso*", "/dominio*", "/index*"]
+    "run_worker_first": ["/", "/api/*", "/privacidad*", "/condiciones*", "/abuso*", "/dominio*", "/index*", "/en", "/en/*"]
   },
 
   "durable_objects": { "bindings": [{ "name": "BUZONES", "class_name": "Buzon" }] },

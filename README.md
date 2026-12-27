@@ -64,15 +64,22 @@ Otros servicios escriben a `abuse@` y `postmaster@`. Se reenvían al correo de `
 
 Mientras no esté confirmado, esos avisos fallan. Los correos temporales funcionan igual.
 
-## Publicar desde GitHub, como las notas
+## Publicar cambios
 
-El código está en el repositorio privado `superuserdev1/ht-correo`. El Worker de Cloudflare se llama `htc-correo`: el nombre no tiene que coincidir con el del repositorio.
+Cloudflare está conectado al repositorio `superuserdev1/htc-correo`. Cada cambio que llega a la rama `main` se publica solo en un par de minutos.
 
-1. Haz la primera publicación desde PowerShell (apartado anterior). Así puedes revisar las reglas de correo.
-2. Después, en Cloudflare: **Workers & Pages → htc-correo → Settings → Builds**, conecta `superuserdev1/ht-correo`, rama `main`.
-3. Comando de publicación: `npx wrangler deploy`.
+El repositorio `ht-correo` fue el original y ya no publica nada.
 
-Desde ese momento, cada cambio que llegue a `main` se publica solo.
+## Idiomas
+
+| Español | Inglés |
+|---|---|
+| `/` | `/en` (también vale `/?lang=en`) |
+| `/privacidad` | `/en/privacy` |
+| `/condiciones` | `/en/terms` |
+| `/abuso` | `/en/abuse` |
+
+Los textos fijos están en cada página de `public/`. Los que cambian mientras se usa (avisos, errores, botones) están en `public/idioma.js`, en los dos idiomas. **Si cambias un texto en español, cambia también el inglés.**
 
 ## Ajustes (`wrangler.jsonc`)
 
@@ -145,7 +152,7 @@ Los adjuntos no se guardan, las imágenes externas están bloqueadas y los corre
 | `src/recibir.js` | Llegada de un correo |
 | `src/buzon.js` | El buzón y su borrado |
 | `src/codigo.js` | Detección del código de verificación |
-| `public/` | La web: `index.html`, `app.js`, `correo.js`, `cripto.js`, páginas legales |
+| `public/` | La web: `index.html`, `app.js`, `correo.js`, `cripto.js`, `idioma.js`, páginas legales; en inglés, `en.html` y `en/` |
 | `test/` | Pruebas: `npm test` |
 
 Incluye [PostalMime](https://github.com/postalsys/postal-mime), [DOMPurify](https://github.com/cure53/DOMPurify) e [Inter](https://rsms.me/inter/), con sus licencias.

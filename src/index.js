@@ -170,6 +170,10 @@ export default {
         return url.pathname === "/" ? await pagina(request, env, "/dominio") : json({ error: "no_existe" }, 404);
       }
       if (url.pathname.startsWith("/api/")) return await api(request, env, url);
+      // Como en las notas: «/?lang=en» también vale.
+      if (url.pathname === "/" && url.searchParams.get("lang") === "en") {
+        return new Response(null, { status: 302, headers: { ...COMUNES, location: "/en" } });
+      }
       return await pagina(request, env);
     } catch (e) {
       // Solo se ve en directo con «npx wrangler tail»; no se guarda en ningún sitio.

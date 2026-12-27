@@ -49,7 +49,7 @@ export async function recibir(message, env) {
     adjuntos: correo.attachments
       .filter((a) => a.disposition !== "inline" || !a.contentId)
       .slice(0, 20)
-      .map((a) => ({ nombre: (a.filename || "sin nombre").slice(0, 200), bytes: a.content?.byteLength ?? a.content?.length ?? 0 }))
+      .map((a) => ({ nombre: (a.filename || "").slice(0, 200), bytes: a.content?.byteLength ?? a.content?.length ?? 0 }))
   };
 
   const guardado = await destino.guardar({

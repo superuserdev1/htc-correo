@@ -1,17 +1,10 @@
 import { abrir, crearClaves, deB64 } from "/cripto.js";
 import { marco, preparar } from "/correo.js";
 import * as guardado from "/guardado.js";
+import { REGION, T } from "/idioma.js";
 
 const $ = (id) => document.getElementById(id);
 const TITULO = document.title;
-const MENSAJES = {
-  limite: "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
-  desactivado: "Ahora mismo no se pueden crear direcciones nuevas. Vuelve a probar más tarde.",
-  prefijo: "Ese principio no vale. Usa letras sin tilde, números o guiones, y evita nombres como «admin» o «soporte».",
-  captcha: "No hemos podido comprobar que eres una persona. Vuelve a intentarlo.",
-  red: "No hay conexión con el servicio. Comprueba tu internet y vuelve a probar.",
-  otro: "Algo ha fallado por nuestra parte. Vuelve a intentarlo."
-};
 
 let config = null;
 let activo = null;          // { buzon, direccion, llave, exp, tope, privada, publica }
@@ -40,17 +33,15 @@ async function pedir(accion, datos, binario = false) {
 }
 
 const mostrarError = (donde, e) => {
-  $(donde).textContent = e ? MENSAJES[e.tipo] || MENSAJES.otro : "";
+  $(donde).textContent = e ? T.errores[e.tipo] || T.errores.otro : "";
   $(donde).hidden = !e;
 };
 
 /* ---------- Pantallas ---------- */
 function pantalla(cual) {
   for (const id of ["crear", "buzon", "fin"]) $(id).hidden = id !== cual;
-  $("titulo").textContent = cual === "buzon" ? "Tu correo de usar y tirar" : "Un correo para no dar el tuyo";
-  $("entradilla").textContent = cual === "buzon"
-    ? "Deja esta página abierta: los correos aparecen solos."
-    : "Recibe el código o el enlace que te piden y olvídate. Sin registro.";
+  $("titulo").textContent = cual === "buzon" ? T.tituloBuzon : T.titulo;
+  $("entradilla").textContent = cual === "buzon" ? T.entradillaBuzon : T.entradilla;
 }
 
 async function terminar(motivo) {
@@ -62,10 +53,8 @@ async function terminar(motivo) {
   document.title = TITULO;
   if ($("confirmar").open) $("confirmar").close("no");
   await guardado.olvidar();
-  $("fin-titulo").textContent = motivo === "borrado" ? "Dirección borrada" : "Se ha acabado el tiempo";
-  $("fin-texto").textContent = motivo === "borrado"
-    ? "Hemos borrado la dirección, sus correos y la clave de este navegador."
-    : "La dirección ha caducado y sus correos se han borrado.";
+  $("fin-titulo").textContent = motivo === "borrado" ? T.borrada : T.caducada;
+  $("fin-texto").textContent = motivo === "borrado" ? T.borradaTexto : T.caducadaTexto;
   pantalla("fin");
   $("fin-titulo").focus();
 }
@@ -81,7 +70,7 @@ async function cargarCaptcha() {
       document.head.append(s);
     }).catch(() => mostrarError("error-crear", new Fallo("captcha")));
   }
-  if (window.turnstile) captchaId = window.turnstile.render("#captcha", { sitekey: config.captcha, theme: "dark", language: "es", size: "flexible" });
+  if (window.turnstile) captchaId = window.turnstile.render("#captcha", { sitekey: config.captcha, theme: "dark", language: T.codigo, size: "flexible" });
 }
 
 function mostrarCrear() {
@@ -95,7 +84,7 @@ $("crear").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const boton = $("boton-crear");
   boton.disabled = true;
-  boton.textContent = "Creando…";
+  boton.textContent = T.creando;
   mostrarError("error-crear", null);
   try {
     const { privada, publica } = await crearClaves();
@@ -114,7 +103,7 @@ $("crear").addEventListener("submit", async (ev) => {
     mostrarError("error-crear", e);
   } finally {
     boton.disabled = false;
-    boton.textContent = "Crear mi dirección";
+    boton.textContent = T.crear;
     if (captchaId !== null) window.turnstile.reset(captchaId);
   }
 });
@@ -163,7 +152,7 @@ function conectar() {
   let latido;
   c.onopen = () => {
     reintento = 0;
-    $("estado").textContent = "Esperando correos";
+    $("estado").textContent = T.esperando;
     $("estado").classList.add("directo");
     latido = setInterval(() => c.send("latido"), 45_000);
     actualizar();
@@ -177,7 +166,7 @@ function conectar() {
     clearInterval(latido);
     if (ws !== c) return;
     ws = null;
-    $("estado").textContent = "Reconectando";
+    $("estado").textContent = T.reconectando;
     $("estado").classList.remove("directo");
     setTimeout(conectar, Math.min(30_000, 1000 * 2 ** reintento++));
   };
@@ -223,7 +212,7 @@ async function consultar() {
   }
 }
 
-const hora = (ms) => new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+const hora = (ms) => new Date(ms).toLocaleTimeString(REGION, { hour: "2-digit", minute: "2-digit" });
 const crear = (etiqueta, clase, texto) => {
   const n = document.createElement(etiqueta);
   if (clase) n.className = clase;
@@ -241,17 +230,17 @@ function pintarLista() {
     b.type = "button";
     const t = crear("time", "", hora(c.recibido));
     t.dateTime = new Date(c.recibido).toISOString();
-    b.append(crear("span", "de", c.de.nombre || c.de.correo || "Remitente desconocido"), t,
-      crear("span", "asunto", c.asunto || "(sin asunto)"), crear("span", "resumen", c.resumen));
+    b.append(crear("span", "de", c.de.nombre || c.de.correo || T.sinRemitente), t,
+      crear("span", "asunto", c.asunto || T.sinAsunto), crear("span", "resumen", c.resumen));
     b.onclick = () => leerCorreo(c.id);
     li.append(b);
     if (c.codigo) {
       const caja = crear("div", "codigo");
-      const s = crear("span", "", "Código");
+      const s = crear("span", "", T.codigoRotulo);
       s.append(crear("b", "", c.codigo));
-      const copia = crear("button", "texto", "Copiar");
+      const copia = crear("button", "texto", T.copiar);
       copia.type = "button";
-      copia.setAttribute("aria-label", `Copiar el código ${c.codigo}`);
+      copia.setAttribute("aria-label", T.copiarCodigo(c.codigo));
       copia.onclick = () => copiar(c.codigo, copia);
       caja.append(s, copia);
       li.append(caja);
@@ -292,26 +281,26 @@ async function leerCorreo(id) {
   c.leido = true;
   const v = preparar(c.cuerpo);
   abierto = { id, ...v };
-  $("asunto").textContent = c.asunto || "(sin asunto)";
+  $("asunto").textContent = c.asunto || T.sinAsunto;
   $("de-nombre").textContent = c.de.nombre;
   $("de-correo").textContent = c.de.nombre ? `<${c.de.correo}>` : c.de.correo;
-  $("fecha").textContent = new Date(c.recibido).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
+  $("fecha").textContent = new Date(c.recibido).toLocaleString(REGION, { dateStyle: "long", timeStyle: "short" });
   $("codigo").hidden = !c.codigo;
   $("codigo-valor").textContent = c.codigo || "";
-  $("contenido").textContent = v.texto || "Este correo no trae texto.";
+  $("contenido").textContent = v.texto || T.sinTexto;
   $("enlaces").hidden = !v.enlaces.length;
   $("lista-enlaces").replaceChildren(...v.enlaces.map((e) => {
     const li = crear("li");
     const a = crear("a", "", e.sitio);
     a.href = e.href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow";
-    a.append(crear("small", "", [e.rotulo && `«${e.rotulo}»`, !e.segura && "conexión sin cifrar"].filter(Boolean).join(" · ") || e.href.slice(0, 120)));
+    a.append(crear("small", "", [e.rotulo && T.cita(e.rotulo), !e.segura && T.insegura].filter(Boolean).join(" · ") || e.href.slice(0, 120)));
     li.append(a);
     return li;
   }));
   const avisos = [];
-  if (v.bloqueadas) avisos.push(v.bloqueadas === 1 ? "Hemos bloqueado 1 imagen externa para que no sepan que lo has abierto." : `Hemos bloqueado ${v.bloqueadas} imágenes externas para que no sepan que lo has abierto.`);
-  if (c.cuerpo.adjuntos.length) avisos.push(`Traía archivos que no guardamos: ${c.cuerpo.adjuntos.map((a) => a.nombre).join(", ")}.`);
-  if (c.cuerpo.cortado) avisos.push("El correo era muy largo y no se muestra entero.");
+  if (v.bloqueadas) avisos.push(T.bloqueadas(v.bloqueadas));
+  if (c.cuerpo.adjuntos.length) avisos.push(T.adjuntos(c.cuerpo.adjuntos.map((a) => a.nombre || T.sinNombre).join(", ")));
+  if (c.cuerpo.cortado) avisos.push(T.cortado);
   $("avisos").textContent = avisos.join(" ");
   $("avisos").hidden = !avisos.length;
   $("vistas").hidden = !v.documento;
@@ -358,7 +347,7 @@ async function copiar(texto, boton) {
   const antes = boton.dataset.rotulo ??= boton.textContent;
   let bien = true;
   try { await navigator.clipboard.writeText(texto); } catch { bien = false; }
-  boton.textContent = bien ? "Copiado" : "No se pudo copiar: selecciónalo a mano";
+  boton.textContent = bien ? T.copiado : T.noCopiado;
   clearTimeout(boton.espera);
   boton.espera = setTimeout(() => { boton.textContent = antes; }, 2000);
 }

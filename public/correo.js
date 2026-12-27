@@ -1,5 +1,6 @@
 /** Preparar un correo para enseñarlo sin riesgos. */
 import DOMPurify from "/vendor/dompurify.js";
+import { T } from "/idioma.js";
 
 const LIMPIEZA = {
   WHOLE_DOCUMENT: true, RETURN_DOM: true,
@@ -57,7 +58,7 @@ export function preparar({ texto, html }) {
     }
     if (!legible) legible = textoDe(body);
     const estilos = [...raiz.querySelectorAll("head style")].map((s) => s.outerHTML).join("");
-    documento = `<!doctype html><html lang="es"><head><meta charset="utf-8">
+    documento = `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="content-security-policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'">
 <meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light">
 <style>body{margin:16px;background:#fff;color:#111;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style>
@@ -74,7 +75,7 @@ ${estilos}</head><body>${body.innerHTML}</body></html>`;
 export function marco(documento) {
   const f = document.createElement("iframe");
   f.className = "marco";
-  f.title = "Correo con su diseño original";
+  f.title = T.marco;
   f.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
   f.referrerPolicy = "no-referrer";
   f.srcdoc = documento;
