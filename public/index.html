@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correo temporal · HardToCrack</title>
+<meta name="description" content="Un correo de usar y tirar para no dar el tuyo. Sin registro, cifrado en cuanto llega y borrado al caducar.">
+<meta name="theme-color" content="#05080d">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fuentes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="barra">
+  <div class="ancho">
+    <a class="marca" href="https://hardtocrack.com"><img src="/logo.png" alt=""><span>HARDTO<b>CRACK</b></span></a>
+    <nav aria-label="Principal"><a href="https://hardtocrack.com/herramientas">Herramientas</a></nav>
+  </div>
+</header>
+
+<main class="ancho">
+  <div class="cabecera">
+    <h1 id="titulo">Un correo para no dar el tuyo</h1>
+    <p id="entradilla">Recibe el código o el enlace que te piden y olvídate. Sin registro.</p>
+  </div>
+
+  <noscript><p class="tarjeta">Esta página necesita JavaScript para crear la clave que abre tus correos. Esa clave se queda en tu navegador.</p></noscript>
+
+  <!-- 1. Crear -->
+  <form class="tarjeta" id="crear" hidden>
+    <fieldset class="campo">
+      <legend>¿Cuánto tiempo la necesitas?</legend>
+      <div class="tramos">
+        <label><input type="radio" name="horas" value="1" checked><span>1 hora</span></label>
+        <label><input type="radio" name="horas" value="6"><span>6 horas</span></label>
+        <label><input type="radio" name="horas" value="24"><span>24 horas</span></label>
+      </div>
+      <p class="ayuda">Al terminar se borran la dirección y todos sus correos.</p>
+    </fieldset>
+    <div class="campo">
+      <label for="prefijo">Cómo quieres que empiece (opcional)</label>
+      <div class="con-final">
+        <input id="prefijo" name="prefijo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ayuda-prefijo">
+        <span id="final">.········@</span>
+      </div>
+      <p class="ayuda" id="ayuda-prefijo">No pongas tu nombre real. El final siempre es aleatorio para que nadie adivine tu dirección.</p>
+    </div>
+    <div class="captcha" id="captcha"></div>
+    <button class="principal" id="boton-crear">Crear mi dirección</button>
+    <p class="error" id="error-crear" role="alert" hidden></p>
+  </form>
+
+  <!-- 2. Buzón -->
+  <div id="buzon" hidden>
+    <section class="tarjeta" aria-labelledby="tu-direccion">
+      <p class="etiqueta" id="tu-direccion">Tu dirección temporal</p>
+      <p class="direccion" id="direccion"></p>
+      <button class="principal" id="copiar">Copiar dirección</button>
+      <div class="tiempo" id="tiempo"><span class="etiqueta">Se borra en</span><strong id="cuenta" role="timer"></strong></div>
+      <div class="fila">
+        <button class="secundario" id="ampliar">Dame 1 hora más</button>
+        <button class="secundario" id="borrar">Borrar ahora</button>
+      </div>
+      <p class="error" id="error-buzon" role="alert" hidden></p>
+    </section>
+
+    <section class="tarjeta bandeja" id="bandeja" aria-labelledby="titulo-bandeja">
+      <header><h2 id="titulo-bandeja" tabindex="-1">Correos</h2><p class="estado" id="estado" role="status">Conectando</p></header>
+      <p class="vacio" id="vacio">Aún no ha llegado nada. Aparecerá aquí solo, sin recargar.</p>
+      <ul class="lista" id="lista"></ul>
+    </section>
+
+    <article class="tarjeta bandeja correo" id="correo" hidden aria-labelledby="asunto">
+      <button class="texto" id="volver">← Volver a los correos</button>
+      <h2 id="asunto" tabindex="-1"></h2>
+      <p class="datos"><b id="de-nombre"></b> <span id="de-correo"></span><br><time id="fecha"></time></p>
+      <div class="codigo" id="codigo" hidden><span>Código<b id="codigo-valor"></b></span><button class="texto" id="copiar-codigo">Copiar</button></div>
+      <div class="vistas" role="tablist" aria-label="Cómo ver el correo" id="vistas">
+        <button role="tab" id="ver-texto" aria-controls="panel-texto" aria-selected="true">Solo texto</button>
+        <button role="tab" id="ver-diseno" aria-controls="panel-diseno" aria-selected="false" tabindex="-1">Diseño original</button>
+      </div>
+      <div role="tabpanel" id="panel-texto" aria-labelledby="ver-texto">
+        <p class="contenido" id="contenido"></p>
+        <div class="enlaces" id="enlaces" hidden>
+          <h3>Enlaces de este correo</h3>
+          <p class="ayuda">Mira a qué web llevan antes de abrirlos.</p>
+          <ul id="lista-enlaces"></ul>
+        </div>
+      </div>
+      <div role="tabpanel" id="panel-diseno" aria-labelledby="ver-diseno" hidden></div>
+      <p class="aviso" id="avisos" hidden></p>
+      <div class="pie-correo"><button class="texto peligro" id="borrar-correo">Borrar este correo</button></div>
+      <p class="error" id="error-correo" role="alert" hidden></p>
+    </article>
+  </div>
+
+  <!-- 3. Final -->
+  <section class="tarjeta" id="fin" hidden>
+    <h2 id="fin-titulo" tabindex="-1"></h2>
+    <p class="etiqueta" id="fin-texto" style="margin:.5rem 0 1.4rem"></p>
+    <button class="principal" id="otra">Crear otra dirección</button>
+  </section>
+
+  <section class="explica" aria-labelledby="como">
+    <h2 id="como">Cómo funciona</h2>
+    <ol class="pasos">
+      <li>Creas una dirección y la pegas donde te la pidan.</li>
+      <li>El correo aparece en esta página. Si trae un código, te lo ponemos listo para copiar.</li>
+      <li>Al acabar el tiempo se borra todo. También puedes borrarlo tú antes.</li>
+    </ol>
+  </section>
+
+  <section class="explica" aria-labelledby="dudas">
+    <h2 id="dudas">Antes de usarlo</h2>
+    <details>
+      <summary>Cuándo no debes usarlo</summary>
+      <ul>
+        <li>Bancos, sanidad, Administración, compras o cualquier cuenta que quieras conservar. Cuando la dirección se borre, <b>no podrás recuperar la contraseña</b>.</li>
+        <li>Mensajes con información delicada. Para eso usa un correo cifrado de verdad.</li>
+        <li>Saltarte las normas de una web, suplantar a alguien o cometer un fraude.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Qué protege y qué no</summary>
+      <ul>
+        <li><b>Protege tu dirección real:</b> quien te escribe solo ve la temporal.</li>
+        <li><b>Los correos se guardan cifrados:</b> la clave que los abre está solo en este navegador.</li>
+        <li><b>Bloquea las imágenes de fuera:</b> quien te escribe no sabe si lo has abierto.</li>
+        <li><b>No es cifrado de extremo a extremo:</b> el correo llega legible a nuestro servicio, alojado en Cloudflare, y se cifra en ese momento, antes de guardarlo.</li>
+        <li><b>No oculta tu conexión:</b> si abres un enlace, esa web verá tu IP. Para eso necesitas una VPN o Tor.</li>
+        <li><b>No confirma quién te escribe:</b> el remitente de un correo se puede falsificar.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>¿Puedo abrirlo en otro dispositivo?</summary>
+      <p>No. La clave se crea en este navegador y no sale de él. Si borras sus datos o usas una ventana privada y la cierras, pierdes el acceso aunque quede tiempo.</p>
+    </details>
+    <details>
+      <summary>¿Puedo enviar o responder?</summary>
+      <p>No, solo recibe. Así evitamos que se use para mandar spam o estafas.</p>
+    </details>
+    <details>
+      <summary>¿Y los archivos adjuntos?</summary>
+      <p>No se guardan. Te decimos que venían y cómo se llamaban, pero no se pueden descargar. Los correos de más de 3 MB se rechazan.</p>
+    </details>
+    <details>
+      <summary>No me llega el correo</summary>
+      <p>Suele tardar menos de un minuto. Comprueba que copiaste la dirección entera, también el final. Algunas webs no aceptan correos temporales: en ese caso tendrás que usar otro.</p>
+    </details>
+    <details>
+      <summary>¿Qué se borra exactamente?</summary>
+      <p>La dirección, los correos y la clave de tu navegador. Cloudflare puede conservar hasta 30 días una copia de recuperación de los correos cifrados, que no se pueden leer sin la clave que había en tu navegador.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <p><a href="https://hardtocrack.com/herramientas">Más herramientas gratis para tu privacidad</a></p>
+    <p><a href="https://hardtocrack.com">Hecho por HardToCrack: móviles Pixel con GrapheneOS</a></p>
+    <p><a href="/privacidad">Privacidad</a> · <a href="/condiciones">Condiciones</a> · <a href="/abuso">Avisar de un uso indebido</a></p>
+  </div>
+</footer>
+
+<dialog id="confirmar" aria-labelledby="confirmar-titulo">
+  <h2 id="confirmar-titulo">¿Borrar la dirección y sus correos?</h2>
+  <p>No se puede deshacer. Lo que te envíen después será rechazado.</p>
+  <form method="dialog" class="fila"><button class="secundario" value="no" autofocus>Cancelar</button><button class="secundario peligro" value="si">Sí, borrar todo</button></form>
+</dialog>
+</body>
+</html>

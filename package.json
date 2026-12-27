@@ -1,0 +1,21 @@
+{
+  "name": "htc-correo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Correo temporal de HardToCrack",
+  "scripts": {
+    "dev": "wrangler dev --var JURISDICCION:",
+    "correo-prueba": "node herramientas/correo-prueba.mjs",
+    "test": "node --test test/*.test.mjs",
+    "comprobar": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "postal-mime": "^4.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0",
+    "dompurify": "3.5.2"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "htc-correo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+
+  // Solo se publica en los dos dominios de abajo, no en *.workers.dev.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Web de la herramienta y página informativa del dominio de las direcciones.
+  "routes": [
+    { "pattern": "correo.hardtocrack.com", "custom_domain": true },
+    { "pattern": "miotroemail.com", "custom_domain": true }
+  ],
+
+  // Todo lo que llegue a cualquier dirección de este dominio entra en el Worker.
+  "addresses": ["*@miotroemail.com"],
+
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Las páginas pasan por el Worker para llevar las cabeceras de seguridad.
+    "run_worker_first": ["/", "/api/*", "/privacidad*", "/condiciones*", "/abuso*", "/dominio*", "/index*"]
+  },
+
+  "durable_objects": { "bindings": [{ "name": "BUZONES", "class_name": "Buzon" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Buzon"] }],
+
+  // Límites por minuto y por ubicación de Cloudflare. namespace_id no puede
+  // repetirse con el de otro Worker de la cuenta.
+  // Crear admite 10 porque quien usa una VPN comparte IP con más gente.
+  "ratelimits": [
+    { "name": "LIMITE_CREAR", "namespace_id": "7301", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMITE_LEER", "namespace_id": "7302", "simple": { "limit": 120, "period": 60 } },
+    { "name": "LIMITE_RECIBIR", "namespace_id": "7303", "simple": { "limit": 20, "period": 60 } }
+  ],
+
+  "vars": {
+    "WEB_HOST": "correo.hardtocrack.com",
+    "DOMINIO_CORREO": "miotroemail.com",
+    // "false" impide crear buzones nuevos; los que ya existen siguen funcionando.
+    "CREACION_ACTIVA": "true",
+    // "true" permite que Google muestre la herramienta.
+    "INDEXAR": "false",
+    // Correo VERIFICADO en Cloudflare que recibe lo enviado a abuse@ y postmaster@.
+    "REENVIO_ABUSO": "contact@hardtocrack.com",
+    // Para activar la comprobación anti-bots, añade aquí "TURNSTILE_CLAVE_WEB" (ver README).
+    // Los buzones se guardan y se ejecutan en la Unión Europea. En local se quita: el simulador no lo admite.
+    "JURISDICCION": "eu"
+  },
+
+  // Sin registros: así no queda constancia de quién usa cada buzón.
+  "observability": { "enabled": false }
+}
